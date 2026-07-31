@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>生物问答小程序</title>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #chat-box { height: 300px; border: 1px solid #ccc; overflow-y: scroll; padding: 10px; margin-bottom: 10px; }
+        .msg { margin: 5px 0; }
+        .user { color: blue; text-align: right; }
+        .bot { color: green; text-align: left; }
+    </style>
+</head>
+<body>
+    <h1>📚 生物知识问答</h1>
+    <div id="chat-box"></div>
+    <input type="text" id="user-input" placeholder="请输入生物问题..." style="width: 70%;">
+    <button onclick="sendMsg()">发送</button>
+
+    <script>
+        const url = 'https://api.dify.ai/v1/chat-messages' ; // 如果是云端版用这个，本地版改成localhost
+        const apiKey = 'app-3fjXPeD7YgrX0ydyndJVPmtG'; 
+
+        async function sendMsg() {
+            const input = document.getElementById('user-input');
+            const box = document.getElementById('chat-box');
+            const question = input.value;
+            
+            // 显示用户问题
+            box.innerHTML += `<div class="msg user">我: ${question}</div>`;
+            
+            // 调用大脑
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: question, inputs: {}, response_mode: 'blocking', user: 'test-user' })
+            });
+            
+            const data = await response.json();
+            const answer = data.answer;
+
+            // 显示机器人回答
+            box.innerHTML += `<div class="msg bot">老师: ${answer}</div>`;
+            input.value = '';
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</body>
+</html>
